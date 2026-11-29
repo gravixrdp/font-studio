@@ -6,9 +6,10 @@ All bot copy is English.
 
 ## Features
 
-- **Style Studio** — send any text and get all 42 styles, four per page, each in a tap-to-copy block. Prev / Next paging, **Save page** to favorites, **Export .txt** with every style in one file.
+- **Style Studio** — send any text and get all 42 styles, four per page, each in a tap-to-copy block. Prev / Next paging, **Spotlight** for a random style in full size, **Save page** to favorites, **Export .txt** with every style in one file.
 - **Font Library** (`/styles`) — browse every style with a sample.
-- **Text Tools** — invisible text, glitch, flip, spaced letters, small caps, hacker text, Morse code, character counter, random style.
+- **Text Tools** — premium frames, name cards, style fusion, invisible text, glitch, flip, spaced letters, small caps, hacker text, Morse code, character counter and random style.
+- **Name Card** (`/card`) — a designed card built from your profile name and username, in three layouts.
 - **Favorites** — saved styles with "Style again" and delete, paginated.
 - **History** — the last ten texts, one tap to style again.
 - **Settings** — automatic styling on/off, keep history on/off, delete my data.
@@ -16,8 +17,11 @@ All bot copy is English.
 - **Admin panel** (owner `5610858626`) — live stats and top styles, broadcast (text or media, with a confirm step and delivered/failed count), find user by ID or @username, ban/unban, support inbox with reply and close.
 - Rate limiting, per-user saved state across restarts, command menu registered on start-up.
 
+The design language is typographic: geometric glyphs and heavy rules rather than
+emoji, so every screen reads as one product.
+
 All main buttons live in one reply keyboard under the chat:
-`Style Studio · Text Tools / Favorites · History / Settings · Support / Help (+ Admin for the owner)`.
+`✦ Style Studio · ❖ Text Tools / ◈ Favorites · ◷ History / ⚙ Settings · ✉ Support / ❋ Help (+ ⚜ Admin for the owner)`.
 
 ## Run it
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 from .fonts import STYLES, apply_style
-from .ui import RULE, clip, esc
+from .ui import DIAMOND, FACET, RULE, STAR, clip, esc
 
 MORSE = {
     "a": ".-", "b": "-...", "c": "-.-.", "d": "-..", "e": ".", "f": "..-.", "g": "--.",
@@ -17,6 +17,25 @@ MORSE = {
     ".": ".-.-.-", ",": "--..--", "?": "..--..", "!": "-.-.--", "-": "-....-",
     "/": "-..-.", "@": ".--.-.", ":": "---...", "'": ".----.", "(": "-.--.", ")": "-.--.-",
 }
+
+# name, opening, closing, style the inside in bold script?
+FRAMES: list[tuple[str, str, str, bool]] = [
+    ("Ornate", "꧁", "꧂", True),
+    ("Facet", "⟡ ", " ⟡", False),
+    ("Bracket", "「", "」", False),
+    ("Hex", "⬢ ", " ⬢", False),
+    ("Star", "✧ ", " ✧", False),
+    ("Block", "▰ ", " ▰", False),
+    ("Chevron", "❰ ", " ❱", False),
+    ("Rune", "⫷ ", " ⫸", False),
+]
+
+FUSIONS: list[tuple[str, str]] = [
+    ("Cursive × Airy", "script+spaced"),
+    ("Gothic × Glitch", "fraktur+zalgo_light"),
+    ("Bold × Ruled", "bold_sans+underline"),
+    ("Facet × Script", "frame+bold_script"),
+]
 
 
 def to_morse(text: str) -> str:
@@ -59,9 +78,64 @@ def simple_body(key: str, text: str) -> str:
     return f"<code>{esc(clip(apply_style(key, text), 600))}</code>"
 
 
-def render(key: str, text: str) -> tuple[str, str]:
+def frames_body(text: str) -> str:
+    blocks = []
+    for name, left, right, script in FRAMES:
+        inner = apply_style("bold_script", text) if script else text
+        blocks.append(f"{FACET} <b>{name}</b>\n<code>{esc(left + inner + right)}</code>")
+    return "\n\n".join(blocks)
+
+
+def _card(label: str, body: str) -> str:
+    return f"{DIAMOND} <b>{label}</b>\n<code>{esc(body)}</code>"
+
+
+def card_body(name: str, handle: str | None = None) -> str:
+    name = clip(name, 28) or "Your Name"
+    handle_line = f"@{handle}" if handle else ""
+    spaced = " ".join(name.upper().split())
+    minimal = f"✦  {name}  ✦" + (f"\n{handle_line}" if handle_line else "")
+    framed = "◈ ━━━━━━━━━━━━ ◈\n" f"    ✦ {name} ✦\n"
+    if handle_line:
+        framed += f"    {handle_line}\n"
+    framed += "◈ ━━━━━━━━━━━━ ◈"
+    luxe = f"꧁  {spaced}  ꧂" + (f"\n✦  {handle_line}  ✦" if handle_line else "")
+    return "\n\n".join(
+        [
+            _card("Minimal", minimal),
+            _card("Framed", framed),
+            _card("Luxe", luxe),
+        ]
+    )
+
+
+def card_text(name: str, handle: str | None = None) -> str:
+    return (
+        f"{DIAMOND} <b>NAME CARD</b>\n{RULE}\n{card_body(name, handle)}\n\n"
+        f"<i>{STAR} Tap a card to copy it · send a name to the tool to make another.</i>"
+    )
+
+
+def _blend(recipe: str, text: str) -> str:
+    if recipe == "frame+bold_script":
+        return f"⟡ {apply_style('bold_script', text)} ⟡"
+    first, second = recipe.split("+")
+    return apply_style(second, apply_style(first, text))
+
+
+def fusion_body(text: str) -> str:
+    blocks = []
+    for label, recipe in FUSIONS:
+        blocks.append(f"{FACET} <b>{label}</b>\n<code>{esc(clip(_blend(recipe, text), 300))}</code>")
+    return "\n\n".join(blocks)
+
+
+def render(key: str, text: str, username: str | None = None) -> tuple[str, str]:
     """Return (title, html body) for a tool result."""
     titles = {
+        "frames": "PREMIUM FRAMES",
+        "card": "NAME CARD",
+        "fusion": "STYLE FUSION",
         "invisible": "INVISIBLE TEXT",
         "zalgo": "GLITCH TEXT",
         "flip": "FLIPPED TEXT",
@@ -86,6 +160,12 @@ def render(key: str, text: str) -> tuple[str, str]:
         body = count_body(text)
     elif key == "flip":
         body = flip_body(text)
+    elif key == "frames":
+        body = frames_body(text)
+    elif key == "card":
+        body = card_body(text, username)
+    elif key == "fusion":
+        body = fusion_body(text)
     elif key == "random":
         body = random_body(text)
     elif styled:
@@ -95,6 +175,6 @@ def render(key: str, text: str) -> tuple[str, str]:
     return title, body
 
 
-def result_text(key: str, text: str) -> str:
-    title, body = render(key, text)
-    return f"<b>{title}</b>\n{RULE}\n{body}\n\n<i>Tap the block above to copy it.</i>"
+def result_text(key: str, text: str, username: str | None = None) -> str:
+    title, body = render(key, text, username)
+    return f"{DIAMOND} <b>{title}</b>\n{RULE}\n{body}\n\n<i>{STAR} Tap the block above to copy it.</i>"

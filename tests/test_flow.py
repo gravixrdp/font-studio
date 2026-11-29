@@ -414,3 +414,44 @@ def test_users_cannot_send_media(h: Harness) -> None:
     h.fake.clear()
     asyncio.run(h.bot.handle_update(_photo_update(9002, USER)))
     assert "Text only" in h.last_send()["text"]
+
+
+def test_premium_tools_render_new_instruments() -> None:
+    from fontbot import tools
+
+    frames = tools.result_text("frames", "Aarav")
+    assert "PREMIUM FRAMES" in frames
+    assert frames.count("<code>") == len(tools.FRAMES)
+
+    card = tools.result_text("card", "Aarav", "aarav_x")
+    assert "NAME CARD" in card and "@aarav_x" in card
+
+    assert "STYLE FUSION" in tools.result_text("fusion", "Neon")
+
+
+def test_card_tool_asks_for_a_name_and_renders_the_card(h: Harness) -> None:
+    h.send(USER, ui.BTN_TOOLS)
+    h.click(USER, "tl:card")
+    assert "NAME CARD" in h.last_edit()["text"]
+
+    h.send(USER, "Aarav")
+    sent = h.last_send()["text"]
+    assert "NAME CARD" in sent and "Aarav" in sent
+
+
+def test_spotlight_renders_a_random_style_and_saves_it(h: Harness) -> None:
+    h.send(USER, "Hello World")
+    conversion_id = h.db.recent_conversions(USER)[0]["id"]
+
+    h.click(USER, f"sp:{conversion_id}:1")
+    assert "SPOTLIGHT" in h.last_edit()["text"]
+
+    h.click(USER, f"fs:{conversion_id}:bold_serif")
+    assert h.db.favorites_count(USER) == 1
+
+
+def test_card_command_uses_the_profile_name(h: Harness) -> None:
+    h.send(USER, "/card")
+    sent = h.last_send()["text"]
+    assert "NAME CARD" in sent and "Tester" in sent
+

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import random
 import time
 from collections import deque
 from typing import Any
@@ -11,7 +12,7 @@ from . import tools, ui
 from .api import TelegramAPI, TelegramError
 from .config import Config
 from .db import Database
-from .fonts import STYLE_COUNT, page_count, style_slice
+from .fonts import STYLE_COUNT, STYLES, page_count, style_slice
 
 log = logging.getLogger(__name__)
 
@@ -19,7 +20,8 @@ PUBLIC_COMMANDS = [
     {"command": "studio", "description": "Style a text"},
     {"command": "styles", "description": "Browse the font library"},
     {"command": "font", "description": "Style text: /font your text"},
-    {"command": "tools", "description": "Extra text utilities"},
+    {"command": "card", "description": "A designed name card"},
+    {"command": "tools", "description": "Frames, name cards, fusion"},
     {"command": "favorites", "description": "Your saved styles"},
     {"command": "history", "description": "Your recent texts"},
     {"command": "settings", "description": "Preferences"},
@@ -183,6 +185,13 @@ class Bot:
                 )
         elif command == "styles":
             await self.show_library(chat_id, None, 0)
+        elif command == "card":
+            name = user.get("first_name") or "Your Name"
+            await self.api.send_message(
+                chat_id,
+                tools.card_text(name, user.get("username")),
+                ui.inline([[ui.btn(f"{ui.STAR} Use another name", "tl:card")]]),
+            )
         elif command == "tools":
             await self.api.send_message(chat_id, ui.tools_text(), ui.tools_keyboard())
         elif command == "favorites":
@@ -307,7 +316,7 @@ class Bot:
             text = text[:1000]
         await self.api.send_message(
             chat_id,
-            tools.result_text(key, text),
+            tools.result_text(key, text, user.get("username")),
             ui.main_keyboard(self.cfg.is_admin(int(user["id"]))),
         )
 
@@ -404,6 +413,32 @@ class Bot:
             conversion = self.db.get_conversion(conversion_id)
             if conversion and conversion["user_id"] == user_id:
                 await self.export_styles(chat_id, conversion["text"])
+        elif head == "sp":
+            conversion_id, page = arg_int(args, 0), arg_int(args, 1)
+            if conversion_id is None:
+                return ("This preview is out of date.", True)
+            conversion = self.db.get_conversion(conversion_id)
+            if not conversion or conversion["user_id"] != user_id:
+                return ("This preview has expired.", True)
+            page = max(0, min(page or 0, page_count(self.cfg.per_page) - 1))
+            style = random.choice(STYLES)
+            await self.show(
+                chat_id,
+                message_id,
+                ui.spotlight_text(conversion["text"], style),
+                ui.spotlight_keyboard(conversion["id"], style.key, page),
+            )
+        elif head == "fs":
+            conversion_id = arg_int(args, 0)
+            style_key = args[1] if len(args) > 1 else ""
+            if conversion_id is None or not style_key:
+                return ("This preview is out of date.", True)
+            conversion = self.db.get_conversion(conversion_id)
+            if not conversion or conversion["user_id"] != user_id:
+                return ("This preview has expired.", True)
+            if self.db.add_favorite(user_id, conversion["text"], style_key):
+                return ("Saved to favorites", False)
+            return ("This style is already saved", False)
         elif head == "lb":
             page = arg_int(args, 0)
             if page is not None:
@@ -498,12 +533,17 @@ class Bot:
         user_id = int(user["id"])
         if step == "ask":
             keyboard = ui.inline(
-                [[ui.btn("✅ Delete everything", "del:yes"), ui.btn("✖ Cancel", "cd:no")]]
+                [
+                    [
+                        ui.btn(f"{ui.MARK} Delete everything", "del:yes"),
+                        ui.btn("← Keep my data", "cd:no"),
+                    ]
+                ]
             )
             await self.show(
                 chat_id,
                 message_id,
-                "<b>DELETE MY DATA</b>\n"
+                f"{ui.GEAR} <b>DELETE MY DATA</b>\n"
                 f"{ui.RULE}\n"
                 "This removes your saved styles, your history and your counters. "
                 "Your account stays active.",

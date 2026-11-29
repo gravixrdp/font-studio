@@ -1,4 +1,8 @@
-"""Every user-facing string and keyboard lives here, in English only."""
+"""Every user-facing string and keyboard lives here, in English only.
+
+The visual language is typographic on purpose: geometric glyphs and heavy
+rules instead of playful emoji, so every screen reads like a designed product.
+"""
 
 from __future__ import annotations
 
@@ -7,20 +11,40 @@ import re
 import time
 from typing import Any
 
-from .fonts import STYLE_COUNT, Style, page_count, style_slice, apply_style
+from .fonts import STYLE_COUNT, Style, apply_style, page_count, style_slice
 
-RULE = "──────────"
+# ---- design tokens -------------------------------------------------------
+STAR = "✦"
+STAR_OPEN = "✧"
+DIAMOND = "◈"
+GEM = "❖"
+FACET = "⟡"
+CLOCK = "◷"
+GEAR = "⚙"
+MAIL = "✉"
+FLAIR = "❋"
+CREST = "⚜"
+HEX = "⬢"
+BLOCK = "▰"
+CIRCLE = "◎"
+HASH = "⌗"
+WAVE = "⌁"
+COMMAND = "⌘"
+ARROW = "→"
+MARK = "✕"
+
+RULE = f"{DIAMOND} ━━━━━━━━━━━━━━ {DIAMOND}"
 MAX_BLOCK = 600
 
 # reply keyboard labels — every main section sits in one place under the chat
-BTN_STUDIO = "✨ Style Studio"
-BTN_TOOLS = "🧰 Text Tools"
-BTN_FAVORITES = "⭐ Favorites"
-BTN_HISTORY = "🕘 History"
-BTN_SETTINGS = "⚙️ Settings"
-BTN_SUPPORT = "💬 Support"
-BTN_HELP = "ℹ️ Help"
-BTN_ADMIN = "🛡 Admin"
+BTN_STUDIO = f"{STAR} Style Studio"
+BTN_TOOLS = f"{GEM} Text Tools"
+BTN_FAVORITES = f"{DIAMOND} Favorites"
+BTN_HISTORY = f"{CLOCK} History"
+BTN_SETTINGS = f"{GEAR} Settings"
+BTN_SUPPORT = f"{MAIL} Support"
+BTN_HELP = f"{FLAIR} Help"
+BTN_ADMIN = f"{CREST} Admin"
 
 MENU_ROUTES = {
     BTN_STUDIO: "studio",
@@ -49,15 +73,19 @@ def route_for(text: str) -> str | None:
     key = " ".join(re.sub(r"[^a-z ]+", " ", stripped.lower()).split())
     return ALIAS_ROUTES.get(key)
 
+
 TOOLS: dict[str, tuple[str, str]] = {
-    "invisible": ("👻 Invisible Text", "Send the text you want to make invisible."),
-    "zalgo": ("🌪 Glitch Text", "Send the text you want to glitch."),
-    "flip": ("🙃 Flip Text", "Send the text you want to turn upside down."),
-    "spaced": ("🔠 Spaced Letters", "Send the text you want spaced out."),
-    "smallcaps": ("🅰 Small Caps", "Send the text you want in small caps."),
-    "leet": ("👾 Hacker Text", "Send the text you want in leetspeak."),
-    "morse": ("📡 Morse Code", "Send the text you want in Morse code."),
-    "count": ("🔢 Character Count", "Send the text you want counted."),
+    "frames": (f"{FACET} Premium Frames", "Send the name or word you want framed."),
+    "card": (f"{DIAMOND} Name Card", "Send the name you want printed on the card."),
+    "fusion": (f"{STAR} Style Fusion", "Send the text you want two styles blended into."),
+    "zalgo": (f"{WAVE} Glitch Text", "Send the text you want to glitch."),
+    "invisible": (f"{CIRCLE} Invisible Text", "Send the text you want to make invisible."),
+    "flip": (f"{HEX} Flip Text", "Send the text you want to turn upside down."),
+    "smallcaps": (f"{BLOCK} Small Caps", "Send the text you want in small caps."),
+    "spaced": (f"{HASH} Spaced Letters", "Send the text you want spaced out."),
+    "leet": (f"{COMMAND} Hacker Text", "Send the text you want in leetspeak."),
+    "morse": (f"{CLOCK} Morse Code", "Send the text you want in Morse code."),
+    "count": (f"{GEM} Character Count", "Send the text you want counted."),
 }
 
 
@@ -108,48 +136,67 @@ def main_keyboard(is_admin: bool) -> dict[str, Any]:
 
 
 def header(title: str, subtitle: str | None = None) -> str:
-    text = f"<b>{title}</b>"
+    text = f"{DIAMOND} <b>{title}</b>"
     if subtitle:
         text += f"\n<i>{subtitle}</i>"
     return f"{text}\n{RULE}"
 
 
+def page_dots(page: int, pages: int) -> str:
+    if pages <= 1:
+        return ""
+    shown = pages if pages <= 12 else 12
+    return "".join("●" if index == page else "○" for index in range(shown))
+
+
 def start_text(name: str | None, is_admin: bool) -> str:
     hello = f", {esc(name)}" if name else ""
-    admin_line = f"\n{BUTTON_HINT_ADMIN}" if is_admin else ""
+    admin_line = f"\n{CREST} Admin panel — /admin" if is_admin else ""
     return (
-        f"<b>FONT STUDIO</b>\n"
-        f"<i>Premium text styling for Telegram</i>\n{RULE}\n"
-        f"Welcome{hello}. Send a word, a name or a caption and I will rewrite it in "
-        f"{STYLE_COUNT} designed fonts — cursive, gothic, circled, inverted and more.\n\n"
-        f"<b>Three steps</b>\n"
+        f"{STAR} <b>FONT STUDIO</b>\n"
+        f"<i>Premium text design for Telegram</i>\n{RULE}\n"
+        f"Welcome{hello}. Send a word, a name or a caption and it returns in "
+        f"{STYLE_COUNT} designed fonts — cursive, gothic, circled, wide, glitch and more.\n\n"
+        f"<b>THE COLLECTION</b>\n"
+        f"{FACET}  {STYLE_COUNT} designed fonts, four per page\n"
+        f"{GEM}  {len(TOOLS)} text tools — frames, name cards, fusion\n"
+        f"{DIAMOND}  Favorites, history and one-tap export\n\n"
+        f"<b>THREE STEPS</b>\n"
         f"01  Send your text\n"
         f"02  Flip through the style pages\n"
         f"03  Tap a styled line to copy it\n\n"
-        f"All {STYLE_COUNT} styles are unlocked. Commands: /help{admin_line}"
+        f"<i>{STAR_OPEN} Every section sits in one keyboard below the chat · /help</i>"
+        f"{admin_line}"
     )
-
-
-BUTTON_HINT_ADMIN = "Admin panel: /admin"
 
 
 def studio_prompt(max_input: int) -> str:
     return (
-        header("STYLE STUDIO", f"Send the text you want styled — up to {max_input} characters")
-        + "\nEmojis, numbers and punctuation stay as they are.\n\n"
-        "<i>Press any section below to leave the studio.</i>"
+        header("STYLE STUDIO", f"Step 01 · up to {max_input} characters")
+        + "\nSend the text you want designed. Emojis, numbers and punctuation "
+        "stay exactly as they are.\n\n"
+        f"{FACET}  Four styles per page\n"
+        f"{GEM}  Tap any blocked line to copy it\n"
+        f"{STAR}  Spotlight shows one random style in full size\n\n"
+        "<i>Send /cancel to leave the studio.</i>"
     )
 
 
 def preview_text(source: str, page: int, per_page: int) -> str:
     pages = page_count(per_page)
-    blocks = [f"<b>STYLE PREVIEW</b>\n<i>“{esc(clip(source, 60))}” · {len(source)} characters</i>\n{RULE}"]
+    blocks = [
+        header("STYLE PREVIEW", f"“{esc(clip(source, 60))}” · {len(source)} characters")
+    ]
     for number, style in style_slice(page, per_page):
         styled = style.apply(source)
         if len(styled) > MAX_BLOCK:
             styled = styled[:MAX_BLOCK] + "…"
-        blocks.append(f"<b>{number:02d} · {style.name}</b>\n<code>{esc(styled)}</code>")
-    blocks.append(f"<i>Page {page + 1} of {pages} · tap a styled line to copy it.</i>")
+        blocks.append(f"{DIAMOND} <b>{number:02d} · {style.name}</b>\n<code>{esc(styled)}</code>")
+    dots = page_dots(page, pages)
+    blocks.append(
+        f"<i>Page {page + 1} of {pages}</i>  {dots}\n"
+        f"<i>{FACET} Tap a blocked line to copy it.</i>"
+    )
     return "\n\n".join(blocks)
 
 
@@ -157,25 +204,29 @@ def preview_keyboard(conversion_id: int, page: int, per_page: int) -> dict[str, 
     pages = page_count(per_page)
     nav: list[dict[str, str]] = []
     if page > 0:
-        nav.append(btn("◀ Prev", f"pg:{conversion_id}:{page - 1}"))
+        nav.append(btn("← Prev", f"pg:{conversion_id}:{page - 1}"))
     nav.append(btn(f"{page + 1} / {pages}", "noop"))
     if page < pages - 1:
-        nav.append(btn("Next ▶", f"pg:{conversion_id}:{page + 1}"))
-    rows = [nav, [
-        btn("⭐ Save page", f"sv:{conversion_id}:{page}"),
-        btn("⬇ Export .txt", f"xp:{conversion_id}"),
-    ]]
+        nav.append(btn("Next →", f"pg:{conversion_id}:{page + 1}"))
+    rows = [
+        nav,
+        [
+            btn(f"{DIAMOND} Save page", f"sv:{conversion_id}:{page}"),
+            btn("↓ Export .txt", f"xp:{conversion_id}"),
+        ],
+        [btn(f"{STAR} Spotlight", f"sp:{conversion_id}:{page}")],
+    ]
     return inline(rows)
 
 
 def library_text(page: int, per_page: int) -> str:
     pages = page_count(per_page)
-    blocks = [
-        f"<b>FONT LIBRARY</b>\n<i>{STYLE_COUNT} styles · page {page + 1} of {pages}</i>\n{RULE}"
-    ]
+    blocks = [header("FONT LIBRARY", f"{STYLE_COUNT} styles · page {page + 1} of {pages}")]
     for number, style in style_slice(page, per_page):
-        blocks.append(f"<b>{number:02d} · {style.name}</b>\n<code>{esc(style.apply('Style Me'))}</code>")
-    blocks.append("<i>Send any text to see it in these styles.</i>")
+        blocks.append(
+            f"{DIAMOND} <b>{number:02d} · {style.name}</b>\n<code>{esc(style.apply('Style Me'))}</code>"
+        )
+    blocks.append(f"<i>{page_dots(page, pages)}  send any text to see it in your words.</i>")
     return "\n\n".join(blocks)
 
 
@@ -183,17 +234,20 @@ def library_keyboard(page: int, per_page: int) -> dict[str, Any]:
     pages = page_count(per_page)
     nav: list[dict[str, str]] = []
     if page > 0:
-        nav.append(btn("◀ Prev", f"lb:{page - 1}"))
+        nav.append(btn("← Prev", f"lb:{page - 1}"))
     nav.append(btn(f"{page + 1} / {pages}", "noop"))
     if page < pages - 1:
-        nav.append(btn("Next ▶", f"lb:{page + 1}"))
-    return inline([nav, [btn("✏️ Try with my text", "th:studio")]])
+        nav.append(btn("Next →", f"lb:{page + 1}"))
+    return inline([nav, [btn(f"{STAR} Try with my text", "th:studio")]])
 
 
 def tools_text() -> str:
     return (
-        header("TEXT TOOLS", "Single-purpose utilities for bios, names and captions")
-        + "\nPick a tool, send your text, copy the result."
+        header("TEXT TOOLS", f"{len(TOOLS)} instruments for names, bios and captions")
+        + f"\n{FACET}  Premium Frames — eight luxury borders\n"
+        f"{DIAMOND}  Name Card — a designed card for your profile\n"
+        f"{STAR}  Style Fusion — two fonts blended into one\n\n"
+        f"<i>Pick a tool, send your text, copy the result.</i>"
     )
 
 
@@ -202,13 +256,39 @@ def tools_keyboard() -> dict[str, Any]:
     rows: list[list[dict[str, str]]] = []
     for index in range(0, len(labels), 2):
         rows.append([btn(label, f"tl:{key}") for key, (label, _) in labels[index : index + 2]])
-    rows.append([btn("🎲 Random style", "tl:random")])
+    rows.append([btn(f"{STAR_OPEN} Random style", "tl:random")])
     return inline(rows)
 
 
 def tool_prompt(key: str) -> str:
     label, prompt = TOOLS.get(key, ("Tool", "Send the text you want converted."))
-    return header(label.upper(), prompt) + "\n<i>Result arrives as a tap-to-copy block.</i>"
+    return (
+        header(label.upper(), prompt)
+        + f"\n<i>{STAR} The result arrives as a tap-to-copy block.</i>"
+    )
+
+
+def spotlight_text(source: str, style: Style) -> str:
+    styled = style.apply(source)
+    if len(styled) > MAX_BLOCK:
+        styled = styled[:MAX_BLOCK] + "…"
+    return (
+        header("SPOTLIGHT", f"Random pick · {style.name}")
+        + f"\n<code>{esc(styled)}</code>\n\n"
+        f"<i>{STAR} Tap the block to copy it · {len(source)} characters styled</i>"
+    )
+
+
+def spotlight_keyboard(conversion_id: int, style_key: str, page: int) -> dict[str, Any]:
+    return inline(
+        [
+            [btn(f"{DIAMOND} Save this style", f"fs:{conversion_id}:{style_key}")],
+            [
+                btn(f"{STAR} Another", f"sp:{conversion_id}:{page}"),
+                btn("← Back", f"pg:{conversion_id}:{page}"),
+            ],
+        ]
+    )
 
 
 def favorites_text(items: list[dict[str, Any]], page: int, total: int) -> str:
@@ -217,20 +297,24 @@ def favorites_text(items: list[dict[str, Any]], page: int, total: int) -> str:
             header("FAVORITES", "Nothing saved yet")
             + "\nStyle a text, then press <b>Save page</b> to keep it here."
         )
-    blocks = [f"<b>FAVORITES</b>\n<i>{total} saved · page {page + 1}</i>\n{RULE}"]
+    blocks = [header("FAVORITES", f"{total} saved · page {page + 1}")]
     for item in items:
-        from .fonts import style as get_style
-
-        s = get_style(item["style_key"])
-        name = s.name if s else item["style_key"]
+        name = _style_name(item["style_key"])
         styled = apply_style(item["style_key"], item["text"])
         if len(styled) > 200:
             styled = styled[:200] + "…"
         blocks.append(
-            f"<b>{esc(name)}</b>\n<code>{esc(styled)}</code>\n"
+            f"{DIAMOND} <b>{esc(name)}</b>\n<code>{esc(styled)}</code>\n"
             f"<i>{esc(clip(item['text'], 40))} · {ago(item['created_at'])}</i>"
         )
     return "\n\n".join(blocks)
+
+
+def _style_name(key: str) -> str:
+    from .fonts import style as get_style
+
+    found = get_style(key)
+    return found.name if found else key
 
 
 def favorites_keyboard(items: list[dict[str, Any]], page: int, per_page: int, total: int) -> dict[str, Any]:
@@ -239,20 +323,20 @@ def favorites_keyboard(items: list[dict[str, Any]], page: int, per_page: int, to
         rows.append(
             [
                 btn("↻ Style again", f"fu:{item['id']}"),
-                btn("🗑 Delete", f"fd:{item['id']}"),
+                btn(f"{MARK} Delete", f"fd:{item['id']}"),
             ]
         )
     pages = max(1, (total + per_page - 1) // per_page)
     if pages > 1:
         nav: list[dict[str, str]] = []
         if page > 0:
-            nav.append(btn("◀ Prev", f"fl:{page - 1}"))
+            nav.append(btn("← Prev", f"fl:{page - 1}"))
         nav.append(btn(f"{page + 1} / {pages}", "noop"))
         if page < pages - 1:
-            nav.append(btn("Next ▶", f"fl:{page + 1}"))
+            nav.append(btn("Next →", f"fl:{page + 1}"))
         rows.append(nav)
     if not items:
-        rows.append([btn("✨ Open Style Studio", "th:studio")])
+        rows.append([btn(f"{STAR} Open Style Studio", "th:studio")])
     return inline(rows)
 
 
@@ -263,11 +347,14 @@ def history_text(items: list[dict[str, Any]], enabled: bool) -> str:
             + "\nTurn on <b>Keep history</b> in Settings to reuse your last texts."
         )
     if not items:
-        return header("HISTORY", "Nothing here yet") + "\nYour last ten styled texts will appear here."
-    blocks = [f"<b>HISTORY</b>\n<i>Last {len(items)} texts</i>\n{RULE}"]
+        return (
+            header("HISTORY", "Nothing here yet")
+            + "\nYour last ten styled texts will appear here."
+        )
+    blocks = [header("HISTORY", f"Last {len(items)} texts")]
     for index, item in enumerate(items, start=1):
         blocks.append(
-            f"{index:02d} · {esc(clip(item['text'], 48))}\n<i>{ago(item['created_at'])}</i>"
+            f"{DIAMOND} {index:02d} · {esc(clip(item['text'], 48))}\n<i>{ago(item['created_at'])}</i>"
         )
     blocks.append("<i>Tap a text below to style it again.</i>")
     return "\n\n".join(blocks)
@@ -275,31 +362,34 @@ def history_text(items: list[dict[str, Any]], enabled: bool) -> str:
 
 def history_keyboard(items: list[dict[str, Any]]) -> dict[str, Any]:
     rows = [[btn(f"↻ {clip(item['text'], 28)}", f"hg:{item['id']}")] for item in items]
-    return inline(rows) if rows else inline([[btn("✨ Open Style Studio", "th:studio")]])
+    return inline(rows) if rows else inline([[btn(f"{STAR} Open Style Studio", "th:studio")]])
 
 
 def settings_text(user: dict[str, Any], per_page: int) -> str:
     auto = "ON" if user.get("auto_convert") else "OFF"
     hist = "ON" if user.get("save_history") else "OFF"
     return (
-        f"<b>SETTINGS</b>\n<i>Account {user['id']}</i>\n{RULE}\n"
+        header("SETTINGS", f"Account {user['id']}")
+        + "\n"
         f"Automatic styling    <b>{auto}</b>\n"
         f"Keep history         <b>{hist}</b>\n"
         f"Styles per page      <b>{per_page}</b>\n"
         f"Font library         <b>{STYLE_COUNT} styles</b>\n"
+        f"Text tools           <b>{len(TOOLS)}</b>\n"
         f"Member since         <b>{ago(user['created_at'])}</b>\n"
-        f"Texts styled         <b>{user.get('conversions', 0)}</b>\n{RULE}\n"
+        f"Texts styled         <b>{user.get('conversions', 0)}</b>\n"
+        f"{RULE}\n"
         "<i>Automatic styling turns every plain message into a preview.</i>"
     )
 
 
 def settings_keyboard(user: dict[str, Any]) -> dict[str, Any]:
-    auto = "🟢 Auto-style: ON" if user.get("auto_convert") else "⚪️ Auto-style: OFF"
-    hist = "🟢 History: ON" if user.get("save_history") else "⚪️ History: OFF"
+    auto = "◉ Auto-style: ON" if user.get("auto_convert") else "○ Auto-style: OFF"
+    hist = "◉ History: ON" if user.get("save_history") else "○ History: OFF"
     return inline(
         [
             [btn(auto, "st:auto"), btn(hist, "st:history")],
-            [btn("🗑 Delete my data", "del:ask")],
+            [btn(f"{MARK} Delete my data", "del:ask")],
         ]
     )
 
@@ -323,26 +413,27 @@ def support_sent_text(ticket: int) -> str:
 def help_text(is_admin: bool) -> str:
     admin = "\n/admin — open the admin panel" if is_admin else ""
     return (
-        f"<b>HELP</b>\n<i>Everything the studio can do</i>\n{RULE}\n"
-        "<b>Styling</b>\n"
+        header("HELP", "Everything the studio can do")
+        + "\n<b>Styling</b>\n"
         f"Send any text and you get {STYLE_COUNT} styles, four per page. "
-        "Tap a styled line to copy it.\n\n"
+        "Tap a styled line to copy it. Spotlight shows one random style in full size.\n\n"
         "<b>Commands</b>\n"
         "/studio — open the style studio\n"
         "/font &lt;text&gt; — style a text in one command\n"
         "/styles — browse the full font library\n"
+        "/card — a designed name card from your profile\n"
         "/favorites — your saved styles\n"
         "/history — your last ten texts\n"
-        "/tools — extra text utilities\n"
+        "/tools — frames, name cards, fusion and more\n"
         "/settings — preferences and data\n"
         "/support — message the owner\n"
         "/id — show your Telegram ID\n"
         "/cancel — cancel the current step\n"
         f"/help — this list{admin}\n\n"
         "<b>Good to know</b>\n"
-        f"• Texts are capped at 280 characters.\n"
-        "• Glitch styles add combining marks; some apps render them differently.\n"
-        "• Every button sits in one keyboard below the chat."
+        f"{FACET}  Texts are capped at 280 characters.\n"
+        f"{FACET}  Glitch styles add combining marks; some apps render them differently.\n"
+        f"{FACET}  Every button sits in one keyboard below the chat."
     )
 
 

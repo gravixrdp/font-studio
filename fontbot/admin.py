@@ -38,8 +38,8 @@ class AdminPanel:
     def panel_text(self, admin_id: int) -> str:
         stats = self.db.stats()
         return (
-            f"<b>ADMIN PANEL</b>\n"
-            f"<i>Owner access · {admin_id}</i>\n{ui.RULE}\n"
+            f"{ui.CREST} <b>ADMIN PANEL</b>\n"
+            f"<i>Owner console · {admin_id}</i>\n{ui.RULE}\n"
             + "\n".join(
                 [
                     _row("Users", stats["users"]),
@@ -51,18 +51,19 @@ class AdminPanel:
                     _row("Banned", stats["banned"]),
                 ]
             )
+            + f"\n{ui.RULE}\n<i>{ui.STAR} Broadcast copies your message exactly as sent.</i>"
         )
 
     def panel_keyboard(self) -> dict[str, Any]:
         open_tickets = self.db.pending_feedback_count()
         return ui.inline(
             [
-                [ui.btn("📊 Statistics", "adm:stats"), ui.btn("📢 Broadcast", "adm:bc")],
+                [ui.btn(f"{ui.GEM} Statistics", "adm:stats"), ui.btn(f"{ui.FLAIR} Broadcast", "adm:bc")],
                 [
-                    ui.btn("👥 Find user", "adm:find"),
-                    ui.btn(f"📨 Inbox ({open_tickets})", "adm:inbox"),
+                    ui.btn(f"{ui.FACET} Find user", "adm:find"),
+                    ui.btn(f"{ui.DIAMOND} Inbox ({open_tickets})", "adm:inbox"),
                 ],
-                [ui.btn("🔄 Refresh", "adm:home")],
+                [ui.btn("↻ Refresh", "adm:home")],
             ]
         )
 
@@ -83,13 +84,13 @@ class AdminPanel:
         )
         top = self.db.top_styles(5)
         top_text = (
-            "\n".join(f"{index}. {ui.esc(t['name'])} — {t['uses']}" for index, t in enumerate(top, 1))
+            "\n".join(f"{index:02d}  {ui.esc(t['name'])} — {t['uses']}" for index, t in enumerate(top, 1))
             if top
             else "No style usage recorded yet."
         )
         return (
-            f"<b>STATISTICS</b>\n<i>Live from the studio database</i>\n{ui.RULE}\n"
-            f"{rows}\n\n<b>Top styles</b>\n{top_text}"
+            f"{ui.GEM} <b>STATISTICS</b>\n<i>Live from the studio database</i>\n{ui.RULE}\n"
+            f"{rows}\n\n{ui.STAR} <b>Top styles</b>\n{top_text}"
         )
 
     async def open_panel(self, chat_id: int, user: dict[str, Any], message_id: int | None) -> None:
@@ -120,18 +121,18 @@ class AdminPanel:
                 chat_id,
                 message_id,
                 self.stats_text(),
-                ui.inline([[ui.btn("🔄 Refresh", "adm:stats"), ui.btn("⬅ Back", "adm:home")]]),
+                ui.inline([[ui.btn("↻ Refresh", "adm:stats"), ui.btn("← Back", "adm:home")]]),
             )
         elif action == "bc":
             self.db.set_state(admin_id, "admin:broadcast")
             await show(
                 chat_id,
                 message_id,
-                f"<b>BROADCAST</b>\n{ui.RULE}\n"
+                f"{ui.FLAIR} <b>BROADCAST</b>\n{ui.RULE}\n"
                 "Send the message you want every user to receive. Text, photo, video and "
                 "forwarded posts all work — the bot copies your message exactly as it is.\n\n"
-                f"Recipients: <b>{len(self.db.all_user_ids())}</b>",
-                ui.inline([[ui.btn("✖ Cancel", "adm:home")]]),
+                f"Recipients   <b>{len(self.db.all_user_ids())}</b>",
+                ui.inline([[ui.btn(f"{ui.MARK} Cancel", "adm:home")]]),
             )
         elif action == "bcsend":
             return await self.run_broadcast(admin_id, chat_id)
@@ -140,8 +141,8 @@ class AdminPanel:
             await show(
                 chat_id,
                 message_id,
-                f"<b>FIND USER</b>\n{ui.RULE}\nSend a numeric user ID or an @username.",
-                ui.inline([[ui.btn("✖ Cancel", "adm:home")]]),
+                f"{ui.FACET} <b>FIND USER</b>\n{ui.RULE}\nSend a numeric user ID or an @username.",
+                ui.inline([[ui.btn(f"{ui.MARK} Cancel", "adm:home")]]),
             )
         elif action in {"ban", "unban"}:
             target = _argument(args, 0)
@@ -172,9 +173,9 @@ class AdminPanel:
             await show(
                 chat_id,
                 message_id,
-                f"<b>REPLY TO TICKET #{ticket_id}</b>\n{ui.RULE}\n"
+                f"{ui.FLAIR} <b>REPLY TO TICKET #{ticket_id}</b>\n{ui.RULE}\n"
                 "Send the reply. It is delivered to the user as a normal message.",
-                ui.inline([[ui.btn("✖ Cancel", "adm:home")]]),
+                ui.inline([[ui.btn(f"{ui.MARK} Cancel", "adm:home")]]),
             )
         elif action == "fc":
             ticket_id = _argument(args, 0)
@@ -220,15 +221,15 @@ class AdminPanel:
         preview = ui.clip(text, 120) or "Media message"
         await self.api.send_message(
             chat_id,
-            f"<b>CONFIRM BROADCAST</b>\n{ui.RULE}\n"
+            f"{ui.STAR} <b>CONFIRM BROADCAST</b>\n{ui.RULE}\n"
             f"Recipients   <b>{recipients}</b>\n"
             f"Preview      {ui.esc(preview)}\n\n"
             "This cannot be undone.",
             ui.inline(
                 [
                     [
-                        ui.btn(f"✅ Send to {recipients}", "adm:bcsend"),
-                        ui.btn("✖ Cancel", "adm:home"),
+                        ui.btn(f"{ui.MAIL} Send to {recipients}", "adm:bcsend"),
+                        ui.btn(f"{ui.MARK} Cancel", "adm:home"),
                     ]
                 ]
             ),
@@ -244,7 +245,7 @@ class AdminPanel:
             await self.api.send_message(
                 chat_id,
                 "No user matches that ID or username.",
-                ui.inline([[ui.btn("⬅ Back", "adm:home")]]),
+                ui.inline([[ui.btn("← Back", "adm:home")]]),
             )
             return
         await self.api.send_message(chat_id, *self.user_card(int(found["id"])))
@@ -337,12 +338,12 @@ class AdminPanel:
         found = self.db.get_user(target)
         if not found:
             return (
-                f"<b>USER CARD</b>\n{ui.RULE}\nNo record for <code>{target}</code>.",
-                ui.inline([[ui.btn("⬅ Back", "adm:home")]]),
+                f"{ui.DIAMOND} <b>USER CARD</b>\n{ui.RULE}\nNo record for <code>{target}</code>.",
+                ui.inline([[ui.btn("← Back", "adm:home")]]),
             )
         status = "Banned" if found["is_banned"] else "Active"
         text = (
-            f"<b>USER CARD</b>\n{ui.RULE}\n"
+            f"{ui.DIAMOND} <b>USER CARD</b>\n<i>ID {found['id']}</i>\n{ui.RULE}\n"
             f"{_row('ID', found['id'])}\n"
             f"{_row('Username', '@' + found['username'] if found['username'] else '—')}\n"
             f"{_row('Name', ui.clip(found['first_name'] or '—', 18))}\n"
@@ -353,41 +354,41 @@ class AdminPanel:
             f"{_row('Status', status)}"
         )
         toggle = (
-            ui.btn("✅ Unban", f"adm:unban:{target}")
+            ui.btn(f"{ui.STAR} Unban", f"adm:unban:{target}")
             if found["is_banned"]
-            else ui.btn("🚫 Ban", f"adm:ban:{target}")
+            else ui.btn(f"{ui.MARK} Ban", f"adm:ban:{target}")
         )
-        return text, ui.inline([[toggle, ui.btn("⬅ Back", "adm:home")]])
+        return text, ui.inline([[toggle, ui.btn("← Back", "adm:home")]])
 
     def inbox_view(self) -> tuple[str, dict[str, Any]]:
         tickets = self.db.pending_feedback(5)
         total = self.db.pending_feedback_count()
         if not tickets:
             return (
-                f"<b>SUPPORT INBOX</b>\n{ui.RULE}\nNo open tickets.",
-                ui.inline([[ui.btn("🔄 Refresh", "adm:inbox"), ui.btn("⬅ Back", "adm:home")]]),
+                f"{ui.MAIL} <b>SUPPORT INBOX</b>\n{ui.RULE}\nNo open tickets.",
+                ui.inline([[ui.btn("↻ Refresh", "adm:inbox"), ui.btn("← Back", "adm:home")]]),
             )
-        lines = [f"<b>SUPPORT INBOX</b>\n<i>{total} open</i>\n{ui.RULE}"]
+        lines = [f"{ui.MAIL} <b>SUPPORT INBOX</b>\n<i>{total} open</i>\n{ui.RULE}"]
         for ticket in tickets:
             lines.append(
-                f"<b>#{ticket['id']}</b> · user <code>{ticket['user_id']}</code> · {ui.ago(ticket['created_at'])}\n"
+                f"{ui.DIAMOND} <b>#{ticket['id']}</b> · user <code>{ticket['user_id']}</code> · {ui.ago(ticket['created_at'])}\n"
                 f"{ui.esc(ui.clip(ticket['text'], 90))}"
             )
         rows = [[ui.btn(f"Open #{ticket['id']}", f"adm:fb:{ticket['id']}")] for ticket in tickets]
-        rows.append([ui.btn("🔄 Refresh", "adm:inbox"), ui.btn("⬅ Back", "adm:home")])
+        rows.append([ui.btn("↻ Refresh", "adm:inbox"), ui.btn("← Back", "adm:home")])
         return "\n\n".join(lines), ui.inline(rows)
 
     def ticket_view(self, ticket_id: int) -> tuple[str, dict[str, Any]]:
         ticket = self.db.get_feedback(ticket_id)
         if not ticket:
             return (
-                f"<b>TICKET #{ticket_id}</b>\n{ui.RULE}\nNot found.",
-                ui.inline([[ui.btn("⬅ Inbox", "adm:inbox")]]),
+                f"{ui.DIAMOND} <b>TICKET #{ticket_id}</b>\n{ui.RULE}\nNot found.",
+                ui.inline([[ui.btn("← Inbox", "adm:inbox")]]),
             )
         user = self.db.get_user(int(ticket["user_id"])) or {}
         handle = f"@{user['username']}" if user.get("username") else "—"
         text = (
-            f"<b>TICKET #{ticket_id}</b>\n<i>{ticket['status'].upper()}</i>\n{ui.RULE}\n"
+            f"{ui.DIAMOND} <b>TICKET #{ticket_id}</b>\n<i>{ticket['status'].upper()}</i>\n{ui.RULE}\n"
             f"{_row('User', ticket['user_id'])}\n"
             f"{_row('Username', handle)}\n"
             f"{_row('Opened', ui.ago(ticket['created_at']))}\n\n"
@@ -397,11 +398,11 @@ class AdminPanel:
         if ticket["status"] == "open":
             rows.append(
                 [
-                    ui.btn("✍️ Reply", f"adm:fr:{ticket_id}"),
-                    ui.btn("✅ Close", f"adm:fc:{ticket_id}"),
+                    ui.btn("↩ Reply", f"adm:fr:{ticket_id}"),
+                    ui.btn(f"{ui.STAR} Close", f"adm:fc:{ticket_id}"),
                 ]
             )
-        rows.append([ui.btn("⬅ Inbox", "adm:inbox")])
+        rows.append([ui.btn("← Inbox", "adm:inbox")])
         return text, ui.inline(rows)
 
     async def notify_feedback(self, feedback_id: int) -> None:
@@ -411,7 +412,7 @@ class AdminPanel:
         user = self.db.get_user(int(ticket["user_id"])) or {}
         handle = f"@{user['username']}" if user.get("username") else str(ticket["user_id"])
         body = (
-            f"<b>NEW SUPPORT TICKET</b>\n<i>#{feedback_id} · {ui.esc(handle)}</i>\n{ui.RULE}\n"
+            f"{ui.FLAIR} <b>NEW SUPPORT TICKET</b>\n<i>#{feedback_id} · {ui.esc(handle)}</i>\n{ui.RULE}\n"
             f"{ui.esc(ui.clip(ticket['text'], 900))}"
         )
         for admin_id in self.cfg.admin_ids:
@@ -419,7 +420,7 @@ class AdminPanel:
                 await self.api.send_message(
                     admin_id,
                     body,
-                    ui.inline([[ui.btn(f"📨 Open #{feedback_id}", f"adm:fb:{feedback_id}")]]),
+                    ui.inline([[ui.btn(f"{ui.DIAMOND} Open #{feedback_id}", f"adm:fb:{feedback_id}")]]),
                 )
             except TelegramError as exc:
                 log.warning("admin notify %s failed: %s", admin_id, exc)
